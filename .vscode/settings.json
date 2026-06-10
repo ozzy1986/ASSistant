@@ -1,0 +1,20 @@
+{
+  "svelte.enable-ts-plugin": true,
+  "files.watcherExclude": {
+    "**/node_modules/**": true,
+    "**/src-tauri/target/**": true,
+    "**/src-tauri/gen/**": true,
+    "**/build/**": true,
+    "**/.svelte-kit/**": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/src-tauri/target": true,
+    "**/src-tauri/gen": true,
+    "**/build": true,
+    "**/.svelte-kit": true
+  },
+  "files.exclude": {
+    "**/src-tauri/target": true
+  }
+}

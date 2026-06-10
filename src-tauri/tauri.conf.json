@@ -1,0 +1,60 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "ASSistant",
+  "version": "0.1.0",
+  "identifier": "com.assistant.app",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "ASSistant",
+        "width": 900,
+        "height": 650,
+        "minWidth": 360,
+        "minHeight": 480,
+        "center": true
+      },
+      {
+        "label": "quick-capture",
+        "title": "Quick Add",
+        "url": "/quick-capture",
+        "width": 420,
+        "height": 200,
+        "alwaysOnTop": true,
+        "decorations": false,
+        "center": true,
+        "visible": false,
+        "resizable": false,
+        "skipTaskbar": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' asset: data: http://asset.localhost; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "ASSistant",
+    "category": "Productivity",
+    "shortDescription": "Lightweight task and idea tracker",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    }
+  }
+}
