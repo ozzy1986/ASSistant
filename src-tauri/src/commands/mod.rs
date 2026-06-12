@@ -20,9 +20,10 @@ pub fn create_project(
     state: State<'_, DbState>,
     name: String,
     color: Option<String>,
+    description: Option<String>,
 ) -> Result<Project, String> {
     let conn = state.0.lock().map_err(|e| e.to_string())?;
-    ProjectsService::create(&conn, name, color).map_err(Into::into)
+    ProjectsService::create(&conn, name, color, description).map_err(Into::into)
 }
 
 #[tauri::command(rename_all = "snake_case")]
@@ -33,9 +34,11 @@ pub fn update_project(
     color: Option<String>,
     archived: Option<bool>,
     sort_order: Option<i32>,
+    description: Option<String>,
 ) -> Result<Project, String> {
     let conn = state.0.lock().map_err(|e| e.to_string())?;
-    ProjectsService::update(&conn, id, name, color, archived, sort_order).map_err(Into::into)
+    ProjectsService::update(&conn, id, name, color, archived, sort_order, description)
+        .map_err(Into::into)
 }
 
 #[tauri::command(rename_all = "snake_case")]

@@ -34,6 +34,15 @@ fn row_to_project(row: &rusqlite::Row<'_>) -> rusqlite::Result<Project> {
         sort_order: row.get(3)?,
         archived: row.get::<_, i32>(4)? != 0,
         created_at: row.get(5)?,
+        description: row.get(6)?,
+    })
+}
+
+/// Normalizes a description value: blank strings are stored as NULL.
+fn normalize_description(value: Option<String>) -> Option<String> {
+    value.and_then(|s| {
+        let trimmed = s.trim().to_string();
+        if trimmed.is_empty() { None } else { Some(trimmed) }
     })
 }
 
@@ -55,7 +64,7 @@ fn row_to_task(row: &rusqlite::Row<'_>) -> rusqlite::Result<Task> {
 }
 
 const PROJECT_SELECT: &str =
-    "SELECT id, name, color, sort_order, archived, created_at FROM projects";
+    "SELECT id, name, color, sort_order, archived, created_at, description FROM projects";
 
 const TASK_SELECT: &str = "SELECT id, project_id, title, notes, status, priority, due_at, remind_at, sort_order, created_at, updated_at, completed_at FROM tasks";
 
@@ -90,8 +99,10 @@ impl ProjectsService {
         conn: &Connection,
         name: String,
         color: Option<String>,
+        description: Option<String>,
     ) -> Result<Project, ServiceError> {
         let color = color.unwrap_or_else(|| DEFAULT_PROJECT_COLOR.to_string());
+        let description = normalize_description(description);
         let sort_order: i32 = conn.query_row(
             "SELECT COALESCE(MAX(sort_order), -1) + 1 FROM projects",
             [],
@@ -100,8 +111,8 @@ impl ProjectsService {
         let created_at = now_iso();
 
         conn.execute(
-            "INSERT INTO projects (name, color, sort_order, archived, created_at) VALUES (?1, ?2, ?3, 0, ?4)",
-            params![name, color, sort_order, created_at],
+            "INSERT INTO projects (name, color, sort_order, archived, created_at, description) VALUES (?1, ?2, ?3, 0, ?4, ?5)",
+            params![name, color, sort_order, created_at, description],
         )?;
 
         let id = conn.last_insert_rowid();
@@ -115,6 +126,7 @@ impl ProjectsService {
         color: Option<String>,
         archived: Option<bool>,
         sort_order: Option<i32>,
+        description: Option<String>,
     ) -> Result<Project, ServiceError> {
         let current = Self::get_by_id(conn, id)?;
 
@@ -122,11 +134,16 @@ impl ProjectsService {
         let color = color.unwrap_or(current.color);
         let archived = archived.unwrap_or(current.archived);
         let sort_order = sort_order.unwrap_or(current.sort_order);
+        // Some(value) replaces the description (blank clears it); None keeps the current one.
+        let description = match description {
+            Some(value) => normalize_description(Some(value)),
+            None => current.description,
+        };
         let archived_int = if archived { 1 } else { 0 };
 
         let updated = conn.execute(
-            "UPDATE projects SET name = ?1, color = ?2, archived = ?3, sort_order = ?4 WHERE id = ?5",
-            params![name, color, archived_int, sort_order, id],
+            "UPDATE projects SET name = ?1, color = ?2, archived = ?3, sort_order = ?4, description = ?5 WHERE id = ?6",
+            params![name, color, archived_int, sort_order, description, id],
         )?;
 
         if updated == 0 {
@@ -404,22 +421,30 @@ mod tests {
         let conn = Connection::open_in_memory().expect("open in-memory db");
         conn.execute_batch("PRAGMA foreign_keys = ON;").unwrap();
         conn.execute_batch(include_str!("../db/migrations/001_init.sql"))
-            .expect("run migration");
+            .expect("run migration 001");
+        conn.execute_batch(include_str!("../db/migrations/002_project_description.sql"))
+            .expect("run migration 002");
         conn
     }
 
     fn seed_project(conn: &Connection) -> Project {
-        ProjectsService::create(conn, "Inbox".into(), None).expect("create project")
+        ProjectsService::create(conn, "Inbox".into(), None, None).expect("create project")
     }
 
     #[test]
     fn project_crud_flow() {
         let conn = test_conn();
 
-        let created = ProjectsService::create(&conn, "Work".into(), Some("#ff0000".into()))
-            .expect("create");
+        let created = ProjectsService::create(
+            &conn,
+            "Work".into(),
+            Some("#ff0000".into()),
+            Some("My work project".into()),
+        )
+        .expect("create");
         assert_eq!(created.name, "Work");
         assert_eq!(created.color, "#ff0000");
+        assert_eq!(created.description.as_deref(), Some("My work project"));
         assert!(!created.archived);
 
         let renamed = ProjectsService::update(
@@ -429,13 +454,28 @@ mod tests {
             None,
             None,
             None,
+            None,
         )
         .expect("update");
         assert_eq!(renamed.name, "Work Renamed");
         assert_eq!(renamed.color, "#ff0000");
+        assert_eq!(renamed.description.as_deref(), Some("My work project"));
+
+        let cleared = ProjectsService::update(
+            &conn,
+            created.id,
+            None,
+            None,
+            None,
+            None,
+            Some("  ".into()),
+        )
+        .expect("clear description");
+        assert!(cleared.description.is_none());
 
         let archived =
-            ProjectsService::update(&conn, created.id, None, None, Some(true), None).expect("archive");
+            ProjectsService::update(&conn, created.id, None, None, Some(true), None, None)
+                .expect("archive");
         assert!(archived.archived);
 
         let visible = ProjectsService::list(&conn, false).expect("list active");
@@ -450,7 +490,7 @@ mod tests {
     #[test]
     fn default_color_applied() {
         let conn = test_conn();
-        let p = ProjectsService::create(&conn, "Plain".into(), None).expect("create");
+        let p = ProjectsService::create(&conn, "Plain".into(), None, None).expect("create");
         assert_eq!(p.color, DEFAULT_PROJECT_COLOR);
     }
 
@@ -529,8 +569,8 @@ mod tests {
     #[test]
     fn task_move_between_projects() {
         let conn = test_conn();
-        let a = ProjectsService::create(&conn, "A".into(), None).unwrap();
-        let b = ProjectsService::create(&conn, "B".into(), None).unwrap();
+        let a = ProjectsService::create(&conn, "A".into(), None, None).unwrap();
+        let b = ProjectsService::create(&conn, "B".into(), None, None).unwrap();
         let task = TasksService::create(&conn, a.id, "t".into(), None, None, None, None).unwrap();
 
         let moved = TasksService::move_to_project(&conn, task.id, b.id).expect("move");

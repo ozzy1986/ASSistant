@@ -47,6 +47,7 @@
           <path fill="currentColor" d="M1 3h14v1.5H1V3zm0 4.25h14v1.5H1V7.25zm0 4.25h14V13H1v-1.5z"/>
         </svg>
       </button>
+      <img class="mobile-logo" src="/logo.png" alt="" aria-hidden="true" />
       <span class="mobile-title">
         {app.selectedProject?.name ?? 'ASSistant'}
       </span>
@@ -81,11 +82,29 @@
   .mobile-header {
     display: none;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.5rem;
     padding: 0 1rem;
     height: var(--header-height);
     border-bottom: 1px solid var(--border);
     flex-shrink: 0;
+  }
+
+  .mobile-logo {
+    height: 28px;
+    width: auto;
+    object-fit: contain;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .mobile-title {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .menu-toggle {
@@ -97,14 +116,6 @@
   .menu-toggle:hover {
     background: var(--bg-hover);
     color: var(--text);
-  }
-
-  .mobile-title {
-    font-weight: 600;
-    font-size: 0.95rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   .backdrop {

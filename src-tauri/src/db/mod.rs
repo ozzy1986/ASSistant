@@ -38,6 +38,19 @@ fn run_migrations(conn: &Connection) -> Result<(), String> {
         conn.execute_batch(sql).map_err(|e| e.to_string())?;
     }
 
+    let has_description: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM pragma_table_info('projects') WHERE name = 'description'",
+            [],
+            |row| row.get(0),
+        )
+        .map_err(|e| e.to_string())?;
+
+    if has_description == 0 {
+        let sql = include_str!("migrations/002_project_description.sql");
+        conn.execute_batch(sql).map_err(|e| e.to_string())?;
+    }
+
     Ok(())
 }
 

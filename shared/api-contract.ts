@@ -8,6 +8,7 @@ export type TaskStatus = 'open' | 'done' | 'archived';
 export interface Project {
   id: number;
   name: string;
+  description: string | null;
   color: string;
   sort_order: number;
   archived: boolean;
@@ -32,6 +33,7 @@ export interface Task {
 export interface CreateProjectInput {
   name: string;
   color?: string;
+  description?: string;
 }
 
 export interface UpdateProjectInput {
@@ -40,6 +42,8 @@ export interface UpdateProjectInput {
   color?: string;
   archived?: boolean;
   sort_order?: number;
+  /** Blank string clears the description; undefined keeps it. */
+  description?: string;
 }
 
 export interface CreateTaskInput {

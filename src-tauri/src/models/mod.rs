@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 pub struct Project {
     pub id: i64,
     pub name: String,
+    pub description: Option<String>,
     pub color: String,
     pub sort_order: i32,
     pub archived: bool,

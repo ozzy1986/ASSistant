@@ -11,6 +11,7 @@ matching the Rust parameter names exactly.
 ### Project
 - `id: i64`
 - `name: String`
+- `description: Option<String>` (blank string on write clears it)
 - `color: String` (hex, default `#6366f1`)
 - `sort_order: i32`
 - `archived: bool`
@@ -35,8 +36,8 @@ matching the Rust parameter names exactly.
 | Command | Args | Returns |
 |---------|------|---------|
 | `list_projects` | `include_archived: bool` | `Vec<Project>` |
-| `create_project` | `name: String`, `color: Option<String>` | `Project` |
-| `update_project` | `id: i64`, `name: Option<String>`, `color: Option<String>`, `archived: Option<bool>`, `sort_order: Option<i32>` | `Project` |
+| `create_project` | `name: String`, `color: Option<String>`, `description: Option<String>` | `Project` |
+| `update_project` | `id: i64`, `name: Option<String>`, `color: Option<String>`, `archived: Option<bool>`, `sort_order: Option<i32>`, `description: Option<String>` | `Project` |
 | `delete_project` | `id: i64` | `()` |
 | `list_tasks` | `project_id: i64`, `status: Option<String>` | `Vec<Task>` |
 | `create_task` | `project_id: i64`, `title: String`, `notes: Option<String>`, `priority: Option<i32>`, `due_at: Option<String>`, `remind_at: Option<String>` | `Task` |

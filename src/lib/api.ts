@@ -18,6 +18,7 @@ export function createProject(input: CreateProjectInput): Promise<Project> {
   return invoke(COMMANDS.createProject, {
     name: input.name,
     color: input.color ?? null,
+    description: input.description ?? null,
   });
 }
 
@@ -28,6 +29,7 @@ export function updateProject(input: UpdateProjectInput): Promise<Project> {
     color: input.color ?? null,
     archived: input.archived ?? null,
     sort_order: input.sort_order ?? null,
+    description: input.description ?? null,
   });
 }
 

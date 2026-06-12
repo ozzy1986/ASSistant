@@ -1,5 +1,6 @@
 <script lang="ts">
   import { app } from '$lib/stores/app.svelte';
+  import { pickFreeProjectColor } from '$lib/utils/project-colors';
   import type { Project } from '$lib/types';
 
   interface Props {
@@ -10,21 +11,7 @@
 
   let { open = false, project = null, onclose }: Props = $props();
 
-  const DEFAULT_COLOR = '#6366f1';
-  const PRESET_COLORS = [
-    '#6366f1',
-    '#8b5cf6',
-    '#ec4899',
-    '#ef4444',
-    '#f97316',
-    '#eab308',
-    '#22c55e',
-    '#06b6d4',
-    '#3b82f6',
-  ];
-
   let name = $state('');
-  let color = $state(DEFAULT_COLOR);
   let saving = $state(false);
 
   const isEdit = $derived(project !== null && project !== undefined);
@@ -33,7 +20,6 @@
   $effect(() => {
     if (open) {
       name = project?.name ?? '';
-      color = project?.color ?? DEFAULT_COLOR;
     }
   });
 
@@ -45,8 +31,9 @@
     saving = true;
     try {
       if (isEdit && project) {
-        await app.updateProject({ id: project.id, name: trimmed, color });
+        await app.updateProject({ id: project.id, name: trimmed });
       } else {
+        const color = pickFreeProjectColor(app.projects.map((p) => p.color));
         await app.createProject({ name: trimmed, color });
       }
       onclose();
@@ -82,22 +69,6 @@
             required
           />
         </label>
-
-        <fieldset class="colors">
-          <legend>Color</legend>
-          <div class="color-grid">
-            {#each PRESET_COLORS as c}
-              <button
-                type="button"
-                class="color-swatch"
-                class:selected={color === c}
-                style:background={c}
-                aria-label="Color {c}"
-                onclick={() => (color = c)}
-              ></button>
-            {/each}
-          </div>
-        </fieldset>
 
         <div class="actions">
           <button type="button" class="btn-ghost" onclick={onclose}>Cancel</button>
@@ -141,7 +112,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
-    margin-bottom: 1rem;
+    margin-bottom: 1.25rem;
   }
 
   .field span {
@@ -151,37 +122,6 @@
 
   .field input {
     width: 100%;
-  }
-
-  fieldset.colors {
-    border: none;
-    margin: 0 0 1.25rem;
-    padding: 0;
-  }
-
-  legend {
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    margin-bottom: 0.5rem;
-  }
-
-  .color-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .color-swatch {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    border: 2px solid transparent;
-    padding: 0;
-  }
-
-  .color-swatch.selected {
-    border-color: var(--text);
-    box-shadow: 0 0 0 2px var(--bg-elevated);
   }
 
   .actions {

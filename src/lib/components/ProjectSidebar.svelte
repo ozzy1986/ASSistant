@@ -109,7 +109,7 @@
 
 <aside class="sidebar" class:open>
   <header class="sidebar-header">
-    <span class="logo">ASSistant</span>
+    <img class="logo" src="/logo.png" alt="ASSistant" />
     {#if onclose}
       <button type="button" class="close-sidebar" onclick={onclose} aria-label="Close sidebar">
         ×
@@ -141,6 +141,7 @@
             type="button"
             class="project-btn"
             class:active={app.selectedProjectId === project.id}
+            title={project.description ?? ''}
             onclick={() => selectProject(project.id)}
           >
             <span class="color-dot" style:background={project.color}></span>
@@ -222,10 +223,10 @@
   }
 
   .logo {
-    font-weight: 700;
-    font-size: 0.95rem;
-    letter-spacing: -0.02em;
-    color: var(--accent);
+    height: 36px;
+    width: auto;
+    object-fit: contain;
+    border-radius: 4px;
   }
 
   .close-sidebar {

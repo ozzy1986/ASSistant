@@ -79,7 +79,10 @@
 
 <div class="quick-capture">
   <header class="header">
-    <span class="title">Quick Add</span>
+    <div class="title-row">
+      <img class="logo" src="/logo.png" alt="" aria-hidden="true" />
+      <span class="title">Quick Add</span>
+    </div>
     <span class="hint">Enter to save · Esc to close</span>
   </header>
 
@@ -121,6 +124,19 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 0.75rem;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .logo {
+    height: 22px;
+    width: auto;
+    object-fit: contain;
+    border-radius: 3px;
   }
 
   .title {

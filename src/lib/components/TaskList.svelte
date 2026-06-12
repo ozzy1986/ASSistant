@@ -46,6 +46,41 @@
     confirmOpen = false;
     pendingDelete = null;
   }
+
+  let descriptionDraft = $state('');
+  let descriptionSaving = $state(false);
+  let descriptionDirty = $state(false);
+
+  $effect(() => {
+    const project = app.selectedProject;
+    if (project) {
+      descriptionDraft = project.description ?? '';
+      descriptionDirty = false;
+    }
+  });
+
+  async function saveDescription() {
+    const project = app.selectedProject;
+    if (!project || !descriptionDirty) return;
+
+    const trimmed = descriptionDraft.trim();
+    if (trimmed === (project.description ?? '')) {
+      descriptionDirty = false;
+      return;
+    }
+
+    descriptionSaving = true;
+    try {
+      await app.updateProject({ id: project.id, description: trimmed });
+      descriptionDirty = false;
+    } finally {
+      descriptionSaving = false;
+    }
+  }
+
+  function onDescriptionInput() {
+    descriptionDirty = true;
+  }
 </script>
 
 <section class="task-panel">
@@ -53,7 +88,21 @@
     <header class="task-header">
       <div class="project-info">
         <span class="color-dot" style:background={app.selectedProject.color}></span>
-        <h1>{app.selectedProject.name}</h1>
+        <div class="project-text">
+          <h1>{app.selectedProject.name}</h1>
+          <label class="description-field">
+            <span class="sr-only">Project description</span>
+            <textarea
+              class="project-description"
+              bind:value={descriptionDraft}
+              oninput={onDescriptionInput}
+              onblur={saveDescription}
+              placeholder="Add project description…"
+              rows="2"
+              disabled={descriptionSaving}
+            ></textarea>
+          </label>
+        </div>
       </div>
 
       <div class="filters" role="tablist" aria-label="Task filter">
@@ -198,6 +247,58 @@
     align-items: center;
     gap: 0.6rem;
     min-width: 0;
+  }
+
+  .project-text {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .description-field {
+    display: block;
+    margin-top: 0.35rem;
+  }
+
+  .project-description {
+    width: 100%;
+    margin: 0;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    resize: vertical;
+    min-height: 2.4rem;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .project-description:hover:not(:disabled) {
+    border-color: var(--border);
+    background: var(--bg-hover);
+  }
+
+  .project-description:focus {
+    color: var(--text);
+    border-color: var(--accent);
+    background: var(--bg);
+  }
+
+  .project-description:disabled {
+    opacity: 0.6;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   .color-dot {
